@@ -1,8 +1,12 @@
 package com.plugin.projectview.bottomfiles
 
+import com.intellij.openapi.diagnostic.ControlFlowException
+import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.IndexNotReadyException
+import com.intellij.psi.CommonClassNames
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiModifier
+import com.intellij.psi.util.InheritanceUtil
 
 /**
  * Fast, stub-backed classifier that categorizes Java [PsiClass] elements
@@ -21,7 +25,8 @@ object JavaTypeClassifier {
         } catch (_: IndexNotReadyException) {
             // During indexing / dumb mode, fall back safely to standard class
             JavaTypeCategory.CLASS
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            if (t is ControlFlowException) throw t
             JavaTypeCategory.CLASS
         }
     }
@@ -50,17 +55,61 @@ object JavaTypeClassifier {
             return JavaTypeCategory.INTERFACE
         }
 
-        // 5. Abstract Class
+        // 5. Exception / Throwable (checked before abstract/final so all exception classes group together)
+        if (isExceptionClass(psiClass)) {
+            return JavaTypeCategory.EXCEPTION
+        }
+
+        // 6. Abstract Class
         if (psiClass.hasModifierProperty(PsiModifier.ABSTRACT)) {
             return JavaTypeCategory.ABSTRACT_CLASS
         }
 
-        // 6. Final Class
+        // 7. Final Class
         if (psiClass.hasModifierProperty(PsiModifier.FINAL)) {
             return JavaTypeCategory.FINAL_CLASS
         }
 
-        // 7. Regular concrete Class
+        // 8. Regular concrete Class
         return JavaTypeCategory.CLASS
+    }
+
+    private fun isExceptionClass(psiClass: PsiClass): Boolean {
+        if (psiClass.qualifiedName == CommonClassNames.JAVA_LANG_THROWABLE) {
+            return true
+        }
+
+        // Fast-path: a Java class without an explicit `extends` clause only extends java.lang.Object
+        val extendsTypes = psiClass.extendsListTypes
+        if (extendsTypes.isEmpty()) {
+            return false
+        }
+
+        if (DumbService.isDumb(psiClass.project)) {
+            return extendsTypes.any { isExceptionSuperTypeName(it.className) }
+        }
+
+        return try {
+            if (InheritanceUtil.isInheritor(psiClass, true, CommonClassNames.JAVA_LANG_THROWABLE)) {
+                true
+            } else {
+                // Fallback when JDK / supertype cannot be resolved (e.g. unconfigured SDK)
+                extendsTypes.any { isExceptionSuperTypeName(it.className) && it.resolve() == null }
+            }
+        } catch (_: IndexNotReadyException) {
+            // Race condition if dumb mode started mid-check
+            extendsTypes.any { isExceptionSuperTypeName(it.className) }
+        }
+    }
+
+    @JvmStatic
+    internal fun isExceptionSuperTypeName(name: String?): Boolean {
+        if (name.isNullOrEmpty()) return false
+        return name == "Throwable" ||
+            name == "Exception" ||
+            name == "RuntimeException" ||
+            name == "Error" ||
+            name.endsWith("Exception") ||
+            name.endsWith("Error")
     }
 }

@@ -10,7 +10,7 @@
         <ul>
             <li><b>Folders on top:</b> Keeps directories pinned above files in all view modes.</li>
             <li><b>Top file anchoring:</b> Pin specific files (such as <code>README.md</code> or <code>module-info.java</code>) directly beneath folders, above all other files.</li>
-            <li><b>Type-based ordering:</b> Groups code files by structure: Interfaces &rarr; Abstract Classes &rarr; Classes &rarr; Records &rarr; Enums &rarr; Annotations.</li>
+            <li><b>Type-based ordering:</b> Groups code files by structure: Interfaces &rarr; Abstract Classes &rarr; Classes &rarr; Records &rarr; Enums &rarr; Annotations &rarr; Exceptions.</li>
             <li><b>Alphabetical sorting:</b> Keeps files within each group sorted alphabetically from A to Z.</li>
             <li><b>Bottom file anchoring:</b> Pushes designated files (such as <code>package-info.java</code>) to the very bottom of each directory, below all regular files.</li>
             <li><b>Configurable settings:</b> Customize which files are pinned to the top or bottom, and toggle type grouping in <code>Settings &rarr; Appearance &amp; Behavior &rarr; Declutter Tree</code>.</li>
@@ -26,6 +26,13 @@
     ]]></description>
 
     <change-notes><![CDATA[
+        <p><strong>1.0.2</strong></p>
+        <ul>
+            <li>Separated Java and Kotlin exception classes (<code>Throwable</code>, <code>Exception</code>, <code>RuntimeException</code>, <code>Error</code>) into a dedicated <b>Exceptions</b> group instead of mixing them with regular classes.</li>
+            <li>Added dumb-mode stub fallback for exception detection and safe cancellation propagation.</li>
+            <li>Declared explicit Kotlin K2 mode compatibility (<code>supportsKotlinPluginMode</code>).</li>
+            <li>Upgraded build tooling to Gradle 9.8.1 and Kotlin 2.3.0 to support building on Java 25 while preserving IntelliJ 2024.2+ compatibility.</li>
+        </ul>
         <p><strong>1.0.1</strong></p>
         <ul>
             <li>Enhanced Project View organization with customizable top and bottom file anchoring.</li>
@@ -61,5 +68,9 @@
         <treeStructureProvider 
             implementation="com.plugin.projectview.bottomfiles.BottomFilesTreeStructureProvider" 
             order="last"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="org.jetbrains.kotlin">
+        <supportsKotlinPluginMode supportsK2="true"/>
     </extensions>
 </idea-plugin>

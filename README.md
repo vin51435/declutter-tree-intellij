@@ -25,6 +25,7 @@ Declutter Tree provides a clean, predictable sorting hierarchy:
    - Records
    - Enums
    - Annotations
+   - Exceptions
 4. **Alphabetical sorting:** Elements within each group remain sorted A-Z.
 5. **Bottom file anchoring:** Auxiliary files like `package-info.java` are pushed to the very bottom.
 6. **Configurable settings:** Custom top files, bottom files, and type grouping can be customized in `Settings -> Appearance & Behavior -> Declutter Tree`.
@@ -128,8 +129,8 @@ Search for **Declutter Tree** in `Settings -> Plugins -> Marketplace` and click 
 ## Development
 
 ### Requirements
-- Java 21 LTS
-- IntelliJ IDEA (2024.2+ or 2025.x)
+- Java 21 LTS or Java 25 (builds target JVM 21 for IDE compatibility)
+- IntelliJ IDEA (2024.2+, 2025.x, or 2026.x)
 
 ### Commands
 ```bash

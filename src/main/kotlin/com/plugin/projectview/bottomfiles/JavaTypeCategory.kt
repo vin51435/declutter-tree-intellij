@@ -14,9 +14,10 @@ package com.plugin.projectview.bottomfiles
  * 8. Records (icon (R): Java record)
  * 9. Enums (icon (E): Java enum, Kotlin enum class)
  * 10. Annotations (icon @: Java annotation, Kotlin annotation class)
- * 11. Kotlin Files (icon K: Kotlin files with top-level functions/properties)
- * 12. Other Files (Non-code/resource files grouped by extension, e.g. .gradle.kts, .json, .properties, .sql, .xml, .yml)
- * 13. Bottom Files (e.g. package-info.java strictly at the bottom)
+ * 11. Exceptions (classes extending Throwable / Exception / Error)
+ * 12. Kotlin Files (icon K: Kotlin files with top-level functions/properties)
+ * 13. Other Files (Non-code/resource files grouped by extension, e.g. .gradle.kts, .json, .properties, .sql, .xml, .yml)
+ * 14. Bottom Files (e.g. package-info.java strictly at the bottom)
  */
 enum class JavaTypeCategory(
     val displayName: String,
@@ -32,7 +33,8 @@ enum class JavaTypeCategory(
     RECORD("Record", 140, "06_"),
     ENUM("Enum", 150, "07_"),
     ANNOTATION("Annotation", 160, "08_"),
-    KOTLIN_FILE("Kotlin File", 170, "09_"),
-    OTHER_FILE("Other File", 200, "10_"),
+    EXCEPTION("Exception", 165, "09_"),
+    KOTLIN_FILE("Kotlin File", 170, "10_"),
+    OTHER_FILE("Other File", 200, "11_"),
     BOTTOM_FILE("Bottom File", BottomFileConstants.BOTTOM_SORT_WEIGHT, BottomFileConstants.BOTTOM_SORT_PREFIX);
 }

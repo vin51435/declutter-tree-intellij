@@ -2,6 +2,7 @@ package com.plugin.projectview.bottomfiles
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class JavaTypeCategoryTest {
@@ -18,6 +19,7 @@ class JavaTypeCategoryTest {
             JavaTypeCategory.RECORD,
             JavaTypeCategory.ENUM,
             JavaTypeCategory.ANNOTATION,
+            JavaTypeCategory.EXCEPTION,
             JavaTypeCategory.KOTLIN_FILE,
             JavaTypeCategory.OTHER_FILE,
             JavaTypeCategory.BOTTOM_FILE
@@ -45,6 +47,7 @@ class JavaTypeCategoryTest {
             JavaTypeCategory.RECORD,
             JavaTypeCategory.ENUM,
             JavaTypeCategory.ANNOTATION,
+            JavaTypeCategory.EXCEPTION,
             JavaTypeCategory.KOTLIN_FILE,
             JavaTypeCategory.OTHER_FILE,
             JavaTypeCategory.BOTTOM_FILE
@@ -61,7 +64,7 @@ class JavaTypeCategoryTest {
     }
 
     @Test
-    fun `test composite sort key groups pinned top, language types, resources, and bottom files`() {
+    fun `test composite sort key groups pinned top, language types, exceptions, resources, and bottom files`() {
         val items = listOf(
             "${JavaTypeCategory.PINNED_TOP.sortPrefix}README.md",
             "${JavaTypeCategory.PINNED_TOP.sortPrefix}module-info.java",
@@ -80,6 +83,8 @@ class JavaTypeCategoryTest {
             "${JavaTypeCategory.ENUM.sortPrefix}AccountStatus",
             "${JavaTypeCategory.ANNOTATION.sortPrefix}Transactional",
             "${JavaTypeCategory.ANNOTATION.sortPrefix}Audited",
+            "${JavaTypeCategory.EXCEPTION.sortPrefix}UserNotFoundException",
+            "${JavaTypeCategory.EXCEPTION.sortPrefix}InvalidTokenException",
             "${JavaTypeCategory.KOTLIN_FILE.sortPrefix}Utils.kt",
             "${JavaTypeCategory.KOTLIN_FILE.sortPrefix}Extensions.kt",
             "${JavaTypeCategory.OTHER_FILE.sortPrefix}SQL_schema.sql",
@@ -127,21 +132,42 @@ class JavaTypeCategoryTest {
             "${JavaTypeCategory.ANNOTATION.sortPrefix}Audited",
             "${JavaTypeCategory.ANNOTATION.sortPrefix}Transactional",
 
-            // 10. Kotlin Files (top-level functions/properties, sorted A-Z)
+            // 10. Exceptions (sorted A-Z, separated from normal classes)
+            "${JavaTypeCategory.EXCEPTION.sortPrefix}InvalidTokenException",
+            "${JavaTypeCategory.EXCEPTION.sortPrefix}UserNotFoundException",
+
+            // 11. Kotlin Files (top-level functions/properties, sorted A-Z)
             "${JavaTypeCategory.KOTLIN_FILE.sortPrefix}Extensions.kt",
             "${JavaTypeCategory.KOTLIN_FILE.sortPrefix}Utils.kt",
 
-            // 11. Other Files (grouped by extension, sorted A-Z)
+            // 12. Other Files (grouped by extension, sorted A-Z)
             "${JavaTypeCategory.OTHER_FILE.sortPrefix}JSON_openapi.json",
             "${JavaTypeCategory.OTHER_FILE.sortPrefix}PROPERTIES_application.properties",
             "${JavaTypeCategory.OTHER_FILE.sortPrefix}PROPERTIES_datasource.properties",
             "${JavaTypeCategory.OTHER_FILE.sortPrefix}SQL_schema.sql",
 
-            // 12. Bottom Files (strictly at the bottom)
+            // 13. Bottom Files (strictly at the bottom)
             "${JavaTypeCategory.BOTTOM_FILE.sortPrefix}package-info.java"
         )
 
         assertEquals(expectedOrder, sorted)
+    }
+
+    @Test
+    fun `test exception supertype name detection for fallback classification`() {
+        assertTrue(JavaTypeClassifier.isExceptionSuperTypeName("Throwable"))
+        assertTrue(JavaTypeClassifier.isExceptionSuperTypeName("Exception"))
+        assertTrue(JavaTypeClassifier.isExceptionSuperTypeName("RuntimeException"))
+        assertTrue(JavaTypeClassifier.isExceptionSuperTypeName("Error"))
+        assertTrue(JavaTypeClassifier.isExceptionSuperTypeName("IllegalArgumentException"))
+        assertTrue(JavaTypeClassifier.isExceptionSuperTypeName("DomainException"))
+        assertTrue(JavaTypeClassifier.isExceptionSuperTypeName("FatalError"))
+
+        assertFalse(JavaTypeClassifier.isExceptionSuperTypeName(null))
+        assertFalse(JavaTypeClassifier.isExceptionSuperTypeName(""))
+        assertFalse(JavaTypeClassifier.isExceptionSuperTypeName("Object"))
+        assertFalse(JavaTypeClassifier.isExceptionSuperTypeName("BaseEntity"))
+        assertFalse(JavaTypeClassifier.isExceptionSuperTypeName("ExceptionHandler"))
     }
 
     @Test
@@ -156,6 +182,7 @@ class JavaTypeCategoryTest {
             "${JavaTypeCategory.RECORD.sortPrefix}ZZZ_Record",
             "${JavaTypeCategory.ENUM.sortPrefix}ZZZ_Enum",
             "${JavaTypeCategory.ANNOTATION.sortPrefix}ZZZ_Annotation",
+            "${JavaTypeCategory.EXCEPTION.sortPrefix}ZZZ_Exception",
             "${JavaTypeCategory.KOTLIN_FILE.sortPrefix}zzz_utils.kt",
             "${JavaTypeCategory.OTHER_FILE.sortPrefix}ZZZ_other.zzz"
         )

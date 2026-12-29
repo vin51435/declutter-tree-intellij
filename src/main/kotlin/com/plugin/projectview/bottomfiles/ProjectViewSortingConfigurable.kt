@@ -17,7 +17,7 @@ class ProjectViewSortingConfigurable : SearchableConfigurable {
 
     private val pinnedBottomField = JBTextField()
     private val pinnedTopField = JBTextField()
-    private val enableTypeGroupingBox = JBCheckBox("Group Java & Kotlin files by type (Interfaces, Classes, Objects, Enums, Annotations)")
+    private val enableTypeGroupingBox = JBCheckBox("Group Java & Kotlin files by type (Interfaces, Classes, Objects, Enums, Annotations, Exceptions)")
     private val groupResourcesByExtensionBox = JBCheckBox("Group non-code files by extension (.gradle.kts, .json, .properties, .sql, .xml, .yml)")
 
     private var myMainPanel: JPanel? = null

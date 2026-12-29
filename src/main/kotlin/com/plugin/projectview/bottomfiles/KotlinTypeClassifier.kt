@@ -1,11 +1,13 @@
 package com.plugin.projectview.bottomfiles
 
+import com.intellij.openapi.diagnostic.ControlFlowException
 import com.intellij.openapi.project.IndexNotReadyException
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtObjectDeclaration
+import org.jetbrains.kotlin.psi.KtUserType
 
 /**
  * Fast, stub-backed classifier that categorizes Kotlin PSI elements
@@ -25,7 +27,8 @@ object KotlinTypeClassifier {
             }
         } catch (_: IndexNotReadyException) {
             JavaTypeCategory.CLASS
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            if (t is ControlFlowException) throw t
             null
         }
     }
@@ -57,16 +60,31 @@ object KotlinTypeClassifier {
                 return JavaTypeCategory.INTERFACE
             }
 
-            // 5. Abstract / Sealed class (abstract class MyAbstract / sealed class MySealed)
+            // 5. Exception class (class MyException : RuntimeException / Exception / Throwable)
+            if (isExceptionClass(ktClassOrObject)) {
+                return JavaTypeCategory.EXCEPTION
+            }
+
+            // 6. Abstract / Sealed class (abstract class MyAbstract / sealed class MySealed)
             if (ktClassOrObject.hasModifier(KtTokens.ABSTRACT_KEYWORD) || ktClassOrObject.isSealed()) {
                 return JavaTypeCategory.ABSTRACT_CLASS
             }
 
-            // 6. Regular class (class MyClass / data class MyData / open class MyOpen)
+            // 7. Regular class (class MyClass / data class MyData / open class MyOpen)
             return JavaTypeCategory.CLASS
         }
 
         return JavaTypeCategory.CLASS
+    }
+
+    private fun isExceptionClass(ktClass: KtClass): Boolean {
+        for (entry in ktClass.superTypeListEntries) {
+            val userType = entry.typeReference?.typeElement as? KtUserType ?: continue
+            if (JavaTypeClassifier.isExceptionSuperTypeName(userType.referencedName)) {
+                return true
+            }
+        }
+        return false
     }
 
     @JvmStatic
