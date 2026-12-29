@@ -1,6 +1,6 @@
 plugins {
     id("java")
-    kotlin("jvm") version "2.0.21"
+    kotlin("jvm") version "2.3.0"
     id("org.jetbrains.intellij.platform") version "2.2.1"
 }
 
@@ -30,6 +30,9 @@ dependencies {
 
 kotlin {
     jvmToolchain(properties("jvmToolchainVersion").get().toInt())
+    compilerOptions {
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_1_9)
+    }
 }
 
 intellijPlatform {

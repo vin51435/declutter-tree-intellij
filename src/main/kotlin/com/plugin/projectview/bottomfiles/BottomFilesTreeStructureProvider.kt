@@ -28,9 +28,10 @@ import java.util.concurrent.ConcurrentHashMap
  * 8. Records (Java records)
  * 9. Enums (Java enums, Kotlin enum classes)
  * 10. Annotations (Java annotations, Kotlin annotation classes)
- * 11. Kotlin Files (Kotlin files with top-level functions/properties)
- * 12. Other Files (Non-code / resource files optionally grouped by extension)
- * 13. Pinned Bottom Files (package-info.java) strictly at the very bottom
+ * 11. Exceptions (Java and Kotlin exception / throwable classes)
+ * 12. Kotlin Files (Kotlin files with top-level functions/properties)
+ * 13. Other Files (Non-code / resource files optionally grouped by extension)
+ * 14. Pinned Bottom Files (package-info.java) strictly at the very bottom
  *
  * Performance Guarantees:
  * - Zero Allocation Fast-Path: Returns immediately if all nodes are already categorized or are directories.

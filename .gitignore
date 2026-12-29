@@ -5,6 +5,7 @@
 
 # Demo project directory
 demo-project/
+note.md
 
 # Gradle build output, daemon, and caches
 .gradle/
